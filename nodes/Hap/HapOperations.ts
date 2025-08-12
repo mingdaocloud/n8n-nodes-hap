@@ -16,7 +16,7 @@ const recordIdField: INodeProperties = {
 	type: 'string',
 	required: true,
 	default: '',
-	description: 'The ID of the record',
+	description: 'The row ID of the record',
 };
 
 
@@ -41,8 +41,8 @@ export const hapOperationFields: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Record Data',
-		name: 'recordData',
+		displayName: 'Fields',
+		name: 'fields',
 		type: 'json',
 		required: true,
 		default: '[]',
@@ -118,8 +118,8 @@ export const hapOperationFields: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Update Data',
-		name: 'updateData',
+		displayName: 'Fields',
+		name: 'fields',
 		type: 'json',
 		required: true,
 		default: '[]',
@@ -269,8 +269,8 @@ export const hapOperationFields: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Records Data',
-		name: 'recordsData',
+		displayName: 'Records',
+		name: 'records',
 		type: 'json',
 		required: true,
 		default: '[]',
@@ -319,8 +319,8 @@ export const hapOperationFields: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Update Data',
-		name: 'updateData',
+		displayName: 'Fields',
+		name: 'fields',
 		type: 'json',
 		required: true,
 		default: '[]',
@@ -357,74 +357,23 @@ export const hapOperationFields: INodeProperties[] = [
 		displayName: 'Row IDs',
 		name: 'rowIds',
 		type: 'json',
+		required: true,
 		default: '[]',
-		description: 'Array of specific row IDs to delete (required if not deleting all)',
+		description: 'Array of row record IDs to delete',
 		placeholder: '["row_id_1", "row_id_2"]',
 		displayOptions: {
 			show: {
 				resource: ['record'],
 				operation: ['batchDelete'],
-				isAll: [false],
 			},
 		},
 	},
 	{
-		displayName: 'Delete All',
-		name: 'isAll',
+		displayName: 'Permanent',
+		name: 'permanent',
 		type: 'boolean',
 		default: false,
-		description: 'Whether to delete all records (with optional filters)',
-		displayOptions: {
-			show: {
-				resource: ['record'],
-				operation: ['batchDelete'],
-			},
-		},
-	},
-	{
-		displayName: 'Exclude Row IDs',
-		name: 'excludeRowIds',
-		type: 'json',
-		default: '[]',
-		description: 'Array of row IDs to exclude when deleting all',
-		placeholder: '["row_id_1", "row_id_2"]',
-		displayOptions: {
-			show: {
-				resource: ['record'],
-				operation: ['batchDelete'],
-				isAll: [true],
-			},
-		},
-	},
-	{
-		displayName: 'Filters',
-		name: 'filters',
-		type: 'json',
-		default: '[]',
-		description: 'Filter conditions for deletion',
-		displayOptions: {
-			show: {
-				resource: ['record'],
-				operation: ['batchDelete'],
-			},
-		},
-	},
-	{
-		displayName: 'Delete Type',
-		name: 'deleteType',
-		type: 'options',
-		options: [
-			{
-				name: 'Soft Delete',
-				value: 'soft',
-			},
-			{
-				name: 'Hard Delete',
-				value: 'hard',
-			},
-		],
-		default: 'soft',
-		description: 'Type of deletion to perform',
+		description: 'Whether to permanently delete (true: permanent, false: soft delete). Permanent deletion cannot be recovered!.',
 		displayOptions: {
 			show: {
 				resource: ['record'],
@@ -456,6 +405,7 @@ export const hapOperationFields: INodeProperties[] = [
 		displayName: 'Page Index',
 		name: 'pageIndex',
 		type: 'number',
+		required: true,
 		default: 1,
 		description: 'Page number (starts from 1)',
 		displayOptions: {
@@ -469,8 +419,9 @@ export const hapOperationFields: INodeProperties[] = [
 		displayName: 'Page Size',
 		name: 'pageSize',
 		type: 'number',
-		default: 50,
-		description: 'Number of records per page',
+		required: true,
+		default: 100,
+		description: 'Number of records per page (max 1000)',
 		displayOptions: {
 			show: {
 				resource: ['record'],
@@ -479,11 +430,11 @@ export const hapOperationFields: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Sort Field',
-		name: 'sortField',
+		displayName: 'View ID',
+		name: 'viewId',
 		type: 'string',
 		default: '',
-		description: 'Field to sort by',
+		description: 'View ID to filter records',
 		displayOptions: {
 			show: {
 				resource: ['record'],
@@ -492,33 +443,12 @@ export const hapOperationFields: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Sort Order',
-		name: 'sortOrder',
-		type: 'options',
-		options: [
-			{
-				name: 'Ascending',
-				value: 'asc',
-			},
-			{
-				name: 'Descending',
-				value: 'desc',
-			},
-		],
-		default: 'asc',
-		displayOptions: {
-			show: {
-				resource: ['record'],
-				operation: ['getAll'],
-			},
-		},
-	},
-	{
-		displayName: 'Filters',
-		name: 'filters',
+		displayName: 'Fields',
+		name: 'fields',
 		type: 'json',
 		default: '[]',
-		description: 'Filter conditions',
+		description: 'Array of field IDs to return (empty for all)',
+		placeholder: '["field1", "field2"]',
 		displayOptions: {
 			show: {
 				resource: ['record'],
@@ -527,11 +457,91 @@ export const hapOperationFields: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Return System Fields',
-		name: 'isReturnSystemFields',
+		displayName: 'Filter',
+		name: 'filter',
+		type: 'json',
+		default: '',
+		description: 'Filter conditions object. Structure: {"type": "group|condition", "logic": "AND|OR", "children": [...]} for groups, or {"type": "condition", "field": "field_id", "operator": "eq|ne|gt|ge|lt|le|in|notin|contains|notcontains|concurrent|belongsto|notbelongsto|startswith|notstartswith|endswith|notendswith|between|notbetween|isempty|isnotempty", "value": "..."} for conditions. Maximum 2 nesting levels. Children must be same type (all group or all condition). Examples: Simple condition: {"type": "condition", "field": "price", "operator": "gt", "value": 100}. Group with AND logic: {"type": "group", "logic": "AND", "children": [{"type": "condition", "field": "name", "operator": "startswith", "value": "Zhang"}, {"type": "condition", "field": "date", "operator": "between", "value": ["2025-01-01", "2025-01-31"]}]}. Nested groups: {"type": "group", "logic": "AND", "children": [{"type": "group", "logic": "AND", "children": [{"type": "condition", "field": "name", "operator": "startswith", "value": "Zhang"}]}, {"type": "group", "logic": "OR", "children": [{"type": "condition", "field": "department", "operator": "contains", "value": ["Sales", "Marketing"]}]}]}.',
+		placeholder: '{"type": "group", "logic": "AND", "children": [{"type": "condition", "field": "name", "operator": "startswith", "value": "张"}, {"type": "condition", "field": "date", "operator": "between", "value": ["2025-01-01", "2025-01-31"]}]}',
+		displayOptions: {
+			show: {
+				resource: ['record'],
+				operation: ['getAll'],
+			},
+		},
+	},
+	{
+		displayName: 'Sorts',
+		name: 'sorts',
+		type: 'json',
+		default: '[]',
+		description: 'Array of sort configurations',
+		placeholder: '[{"field": "field_id", "isAsc": false}]',
+		displayOptions: {
+			show: {
+				resource: ['record'],
+				operation: ['getAll'],
+			},
+		},
+	},
+	{
+		displayName: 'Search',
+		name: 'search',
+		type: 'string',
+		default: '',
+		description: 'Keyword for fuzzy search',
+		displayOptions: {
+			show: {
+				resource: ['record'],
+				operation: ['getAll'],
+			},
+		},
+	},
+	{
+		displayName: 'Table View',
+		name: 'tableView',
 		type: 'boolean',
 		default: false,
-		description: 'Whether to return system fields',
+		description: 'Whether to return data in table view format',
+		displayOptions: {
+			show: {
+				resource: ['record'],
+				operation: ['getAll'],
+			},
+		},
+	},
+	{
+		displayName: 'Use Field ID as Key',
+		name: 'useFieldIdAsKey',
+		type: 'boolean',
+		default: false,
+		description: 'Whether to use field ID instead of alias as key',
+		displayOptions: {
+			show: {
+				resource: ['record'],
+				operation: ['getAll'],
+			},
+		},
+	},
+	{
+		displayName: 'Include Total Count',
+		name: 'includeTotalCount',
+		type: 'boolean',
+		default: false,
+		description: 'Whether to include total record count in response',
+		displayOptions: {
+			show: {
+				resource: ['record'],
+				operation: ['getAll'],
+			},
+		},
+	},
+	{
+		displayName: 'Include System Fields',
+		name: 'includeSystemFields',
+		type: 'boolean',
+		default: false,
+		description: 'Whether to include system fields in response',
 		displayOptions: {
 			show: {
 				resource: ['record'],
@@ -551,26 +561,13 @@ export const hapOperationFields: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Report ID',
-		name: 'reportId',
-		type: 'string',
-		default: '',
-		description: 'Report ID for saved pivot configuration',
-		displayOptions: {
-			show: {
-				resource: ['record'],
-				operation: ['getPivot'],
-			},
-		},
-	},
-	{
 		displayName: 'Columns',
 		name: 'columns',
 		type: 'json',
 		required: true,
 		default: '[]',
 		description: 'Array of column field configurations',
-		placeholder: '[{"controlId": "field_id"}]',
+		placeholder: '[{"field": "field_id"}]',
 		displayOptions: {
 			show: {
 				resource: ['record'],
@@ -579,13 +576,13 @@ export const hapOperationFields: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Lines',
-		name: 'lines',
+		displayName: 'Rows',
+		name: 'rows',
 		type: 'json',
 		required: true,
 		default: '[]',
-		description: 'Array of line field configurations',
-		placeholder: '[{"controlId": "field_id"}]',
+		description: 'Array of row field configurations',
+		placeholder: '[{"field": "field_id"}]',
 		displayOptions: {
 			show: {
 				resource: ['record'],
@@ -600,7 +597,7 @@ export const hapOperationFields: INodeProperties[] = [
 		required: true,
 		default: '[]',
 		description: 'Array of value field configurations',
-		placeholder: '[{"controlId": "field_id", "summaryType": 1}]',
+		placeholder: '[{"field": "field_id", "aggregation": "SUM"}]',
 		displayOptions: {
 			show: {
 				resource: ['record'],
@@ -609,11 +606,12 @@ export const hapOperationFields: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Filters',
-		name: 'filters',
+		displayName: 'Filter',
+		name: 'filter',
 		type: 'json',
-		default: '[]',
-		description: 'Filter conditions for pivot data',
+		default: '',
+		description: 'Filter conditions object. Structure: {"type": "group|condition", "logic": "AND|OR", "children": [...]} for groups, or {"type": "condition", "field": "field_id", "operator": "eq|ne|gt|ge|lt|le|in|notin|contains|notcontains|concurrent|belongsto|notbelongsto|startswith|notstartswith|endswith|notendswith|between|notbetween|isempty|isnotempty", "value": "..."} for conditions. Maximum 2 nesting levels. Children must be same type (all group or all condition). Examples: Simple condition: {"type": "condition", "field": "price", "operator": "gt", "value": 100}. Group with AND logic: {"type": "group", "logic": "AND", "children": [{"type": "condition", "field": "name", "operator": "startswith", "value": "Zhang"}, {"type": "condition", "field": "date", "operator": "between", "value": ["2025-01-01", "2025-01-31"]}]}. Nested groups: {"type": "group", "logic": "AND", "children": [{"type": "group", "logic": "AND", "children": [{"type": "condition", "field": "name", "operator": "startswith", "value": "Zhang"}]}, {"type": "group", "logic": "OR", "children": [{"type": "condition", "field": "department", "operator": "contains", "value": ["Sales", "Marketing"]}]}]}.',
+		placeholder: '{"type": "group", "logic": "AND", "children": [{"type": "condition", "field": "department_name", "operator": "contains", "value": ["销售部", "市场部"]}, {"type": "condition", "field": "department_id", "operator": "belongsto", "value": ["华北大区ID"]}]}',
 		displayOptions: {
 			show: {
 				resource: ['record'],
@@ -653,6 +651,32 @@ export const hapOperationFields: INodeProperties[] = [
 		type: 'number',
 		default: 1,
 		description: 'Page number (starts from 1)',
+		displayOptions: {
+			show: {
+				resource: ['record'],
+				operation: ['getPivot'],
+			},
+		},
+	},
+	{
+		displayName: 'View ID',
+		name: 'viewId',
+		type: 'string',
+		default: '',
+		description: 'View ID to apply view filters',
+		displayOptions: {
+			show: {
+				resource: ['record'],
+				operation: ['getPivot'],
+			},
+		},
+	},
+	{
+		displayName: 'Include Summary',
+		name: 'includeSummary',
+		type: 'boolean',
+		default: false,
+		description: 'Whether to include summary row in response',
 		displayOptions: {
 			show: {
 				resource: ['record'],
@@ -984,11 +1008,11 @@ export const hapOperationFields: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Description',
-		name: 'desc',
+		displayName: 'Section ID',
+		name: 'sectionId',
 		type: 'string',
 		default: '',
-		description: 'Worksheet description',
+		description: 'Group/section ID for the worksheet',
 		displayOptions: {
 			show: {
 				resource: ['worksheet'],
@@ -997,77 +1021,13 @@ export const hapOperationFields: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Icon URL',
-		name: 'iconUrl',
-		type: 'string',
-		default: '',
-		description: 'URL for worksheet icon',
-		displayOptions: {
-			show: {
-				resource: ['worksheet'],
-				operation: ['create'],
-			},
-		},
-	},
-	{
-		displayName: 'Icon Color',
-		name: 'iconColor',
-		type: 'color',
-		default: '',
-		description: 'Hex color code for icon (e.g., #FF0000)',
-		displayOptions: {
-			show: {
-				resource: ['worksheet'],
-				operation: ['create'],
-			},
-		},
-	},
-	{
-		displayName: 'Allow Add Records',
-		name: 'allowAdd',
-		type: 'boolean',
-		default: true,
-		description: 'Whether to allow adding records',
-		displayOptions: {
-			show: {
-				resource: ['worksheet'],
-				operation: ['create'],
-			},
-		},
-	},
-	{
-		displayName: 'Allow Edit Records',
-		name: 'allowEdit',
-		type: 'boolean',
-		default: true,
-		description: 'Whether to allow editing records',
-		displayOptions: {
-			show: {
-				resource: ['worksheet'],
-				operation: ['create'],
-			},
-		},
-	},
-	{
-		displayName: 'Allow Delete Records',
-		name: 'allowDelete',
-		type: 'boolean',
-		default: true,
-		description: 'Whether to allow deleting records',
-		displayOptions: {
-			show: {
-				resource: ['worksheet'],
-				operation: ['create'],
-			},
-		},
-	},
-	{
-		displayName: 'Template',
-		name: 'template',
+		displayName: 'Fields',
+		name: 'fields',
 		type: 'json',
-		default: '',
-		description: 'Worksheet template configuration with controls',
-		placeholder: '{"controls": [{"type": 2, "controlName": "Field Name"}]}',
+		required: true,
+		default: '[]',
+		description: 'Array of field objects to create in the worksheet',
+		placeholder: '[{"name": "Field Name", "type": 2, "required": true, "isTitle": true}]',
 		displayOptions: {
 			show: {
 				resource: ['worksheet'],
@@ -1079,45 +1039,6 @@ export const hapOperationFields: INodeProperties[] = [
 	// Worksheet operations - Get Structure
 	{
 		...worksheetIdField,
-		displayOptions: {
-			show: {
-				resource: ['worksheet'],
-				operation: ['get'],
-			},
-		},
-	},
-	{
-		displayName: 'Get Rules',
-		name: 'getRules',
-		type: 'boolean',
-		default: false,
-		description: 'Whether to include field rules in response',
-		displayOptions: {
-			show: {
-				resource: ['worksheet'],
-				operation: ['get'],
-			},
-		},
-	},
-	{
-		displayName: 'Get Template',
-		name: 'getTemplate',
-		type: 'boolean',
-		default: false,
-		description: 'Whether to include template information',
-		displayOptions: {
-			show: {
-				resource: ['worksheet'],
-				operation: ['get'],
-			},
-		},
-	},
-	{
-		displayName: 'Get Views',
-		name: 'getViews',
-		type: 'boolean',
-		default: false,
-		description: 'Whether to include view information',
 		displayOptions: {
 			show: {
 				resource: ['worksheet'],
@@ -1163,11 +1084,11 @@ export const hapOperationFields: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Description',
-		name: 'desc',
+		displayName: 'Section ID',
+		name: 'sectionId',
 		type: 'string',
 		default: '',
-		description: 'Updated worksheet description',
+		description: 'Updated group/section ID for the worksheet',
 		displayOptions: {
 			show: {
 				resource: ['worksheet'],
@@ -1176,77 +1097,40 @@ export const hapOperationFields: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Icon URL',
-		name: 'iconUrl',
-		type: 'string',
-		default: '',
-		description: 'Updated URL for worksheet icon',
-		displayOptions: {
-			show: {
-				resource: ['worksheet'],
-				operation: ['update'],
-			},
-		},
-	},
-	{
-		displayName: 'Icon Color',
-		name: 'iconColor',
-		type: 'color',
-		default: '',
-		description: 'Updated hex color code for icon',
-		displayOptions: {
-			show: {
-				resource: ['worksheet'],
-				operation: ['update'],
-			},
-		},
-	},
-	{
-		displayName: 'Allow Add Records',
-		name: 'allowAdd',
-		type: 'boolean',
-		default: false,
-		description: 'Whether to allow adding records',
-		displayOptions: {
-			show: {
-				resource: ['worksheet'],
-				operation: ['update'],
-			},
-		},
-	},
-	{
-		displayName: 'Allow Edit Records',
-		name: 'allowEdit',
-		type: 'boolean',
-		default: false,
-		description: 'Whether to allow editing records',
-		displayOptions: {
-			show: {
-				resource: ['worksheet'],
-				operation: ['update'],
-			},
-		},
-	},
-	{
-		displayName: 'Allow Delete Records',
-		name: 'allowDelete',
-		type: 'boolean',
-		default: false,
-		description: 'Whether to allow deleting records',
-		displayOptions: {
-			show: {
-				resource: ['worksheet'],
-				operation: ['update'],
-			},
-		},
-	},
-	{
-		displayName: 'Advanced Settings',
-		name: 'advancedSetting',
+		displayName: 'Add Fields',
+		name: 'addFields',
 		type: 'json',
-		default: '',
-		description: 'Advanced worksheet settings',
-		placeholder: '{"enableWorkflow": true, "enableDiscuss": true}',
+		default: '[]',
+		description: 'Array of new fields to add to the worksheet',
+		placeholder: '[{"name": "New Field", "type": 2, "required": true}]',
+		displayOptions: {
+			show: {
+				resource: ['worksheet'],
+				operation: ['update'],
+			},
+		},
+	},
+	{
+		displayName: 'Edit Fields',
+		name: 'editFields',
+		type: 'json',
+		default: '[]',
+		description: 'Array of existing fields to edit (must include field ID)',
+		placeholder: '[{"ID": "field_id", "name": "Updated Field Name"}]',
+		displayOptions: {
+			show: {
+				resource: ['worksheet'],
+				operation: ['update'],
+			},
+		},
+	},
+	{
+		displayName: 'Remove Fields',
+		name: 'removeFields',
+		type: 'json',
+		default: '[]',
+		description: 'Array of field IDs to remove from the worksheet',
+		placeholder: '["field_id_1", "field_id_2"]',
 		displayOptions: {
 			show: {
 				resource: ['worksheet'],
@@ -1258,29 +1142,6 @@ export const hapOperationFields: INodeProperties[] = [
 	// Worksheet operations - Delete
 	{
 		...worksheetIdField,
-		displayOptions: {
-			show: {
-				resource: ['worksheet'],
-				operation: ['delete'],
-			},
-		},
-	},
-	{
-		displayName: 'Delete Type',
-		name: 'deleteType',
-		type: 'options',
-		options: [
-			{
-				name: 'Soft Delete',
-				value: 'soft',
-			},
-			{
-				name: 'Hard Delete',
-				value: 'hard',
-			},
-		],
-		default: 'soft',
-		description: 'Type of deletion (soft can be recovered, hard is permanent)',
 		displayOptions: {
 			show: {
 				resource: ['worksheet'],
@@ -1401,7 +1262,21 @@ export const hapOperationFields: INodeProperties[] = [
 		displayOptions: {
 			show: {
 				resource: ['role'],
-				operation: ['delete', 'addMember', 'removeMember'],
+				operation: ['get', 'delete', 'addMember', 'removeMember'],
+			},
+		},
+	},
+	{
+		displayName: 'User ID',
+		name: 'userId',
+		type: 'string',
+		required: true,
+		default: '',
+		description: 'The ID of the user to remove from all roles',
+		displayOptions: {
+			show: {
+				resource: ['role'],
+				operation: ['leaveAll'],
 			},
 		},
 	},

@@ -86,7 +86,7 @@ export class HapExecute {
 		if (operation === 'create') {
 			const recordData = this.getNodeParameter('recordData', itemIndex) as string;
 			const triggerWorkflow = this.getNodeParameter('triggerWorkflow', itemIndex, true) as boolean;
-			
+
 			let parsedFields;
 			try {
 				parsedFields = typeof recordData === 'string' ? JSON.parse(recordData) : recordData;
@@ -132,7 +132,7 @@ export class HapExecute {
 			const recordId = this.getNodeParameter('recordId', itemIndex) as string;
 			const updateData = this.getNodeParameter('updateData', itemIndex) as string;
 			const triggerWorkflow = this.getNodeParameter('triggerWorkflow', itemIndex, true) as boolean;
-			
+
 			let parsedFields;
 			try {
 				parsedFields = typeof updateData === 'string' ? JSON.parse(updateData) : updateData;
@@ -180,7 +180,7 @@ export class HapExecute {
 		if (operation === 'createBatch') {
 			const recordsData = this.getNodeParameter('recordsData', itemIndex) as string;
 			const triggerWorkflow = this.getNodeParameter('triggerWorkflow', itemIndex, true) as boolean;
-			
+
 			let parsedRows;
 			try {
 				parsedRows = typeof recordsData === 'string' ? JSON.parse(recordsData) : recordsData;
@@ -208,7 +208,7 @@ export class HapExecute {
 			const rowIds = this.getNodeParameter('rowIds', itemIndex) as string;
 			const updateData = this.getNodeParameter('updateData', itemIndex) as string;
 			const triggerWorkflow = this.getNodeParameter('triggerWorkflow', itemIndex, true) as boolean;
-			
+
 			let parsedRowIds, parsedFields;
 			try {
 				parsedRowIds = typeof rowIds === 'string' ? JSON.parse(rowIds) : rowIds;
@@ -236,30 +236,16 @@ export class HapExecute {
 
 		if (operation === 'batchDelete') {
 			const rowIds = this.getNodeParameter('rowIds', itemIndex, []) as string;
-			const isAll = this.getNodeParameter('isAll', itemIndex, false) as boolean;
-			const excludeRowIds = this.getNodeParameter('excludeRowIds', itemIndex, []) as string;
-			const filters = this.getNodeParameter('filters', itemIndex, []) as any[];
+			const permanent = this.getNodeParameter('permanent', itemIndex, false) as boolean;
 			const triggerWorkflow = this.getNodeParameter('triggerWorkflow', itemIndex, true) as boolean;
-			const deleteType = this.getNodeParameter('deleteType', itemIndex, 'soft') as string;
+
+			const parsedRowIds = typeof rowIds === 'string' ? JSON.parse(rowIds) : rowIds;
 
 			const body: any = {
+				rowIds: parsedRowIds,
+				permanent,
 				triggerWorkflow,
-				deleteType,
 			};
-
-			if (isAll) {
-				body.isAll = true;
-				if (excludeRowIds) {
-					const parsedExcludeIds = typeof excludeRowIds === 'string' ? JSON.parse(excludeRowIds) : excludeRowIds;
-					body.excludeRowIds = parsedExcludeIds;
-				}
-				if (filters && filters.length > 0) {
-					body.filters = filters;
-				}
-			} else {
-				const parsedRowIds = typeof rowIds === 'string' ? JSON.parse(rowIds) : rowIds;
-				body.rowIds = parsedRowIds;
-			}
 
 
 			const baseUrl = await HapExecute.getBaseUrl.call(this);
@@ -273,35 +259,37 @@ export class HapExecute {
 		}
 
 		if (operation === 'getPivot') {
-			const reportId = this.getNodeParameter('reportId', itemIndex, '') as string;
 			const columns = this.getNodeParameter('columns', itemIndex) as string;
-			const lines = this.getNodeParameter('lines', itemIndex) as string;
+			const rows = this.getNodeParameter('rows', itemIndex) as string;
 			const values = this.getNodeParameter('values', itemIndex) as string;
-			const filters = this.getNodeParameter('filters', itemIndex, []) as any[];
+			const filter = this.getNodeParameter('filter', itemIndex, null) as any;
 			const sorts = this.getNodeParameter('sorts', itemIndex, []) as any[];
 			const pageSize = this.getNodeParameter('pageSize', itemIndex, 100) as number;
 			const pageIndex = this.getNodeParameter('pageIndex', itemIndex, 1) as number;
+			const viewId = this.getNodeParameter('viewId', itemIndex, '') as string;
+			const includeSummary = this.getNodeParameter('includeSummary', itemIndex, false) as boolean;
 
-			let parsedColumns, parsedLines, parsedValues;
+			let parsedColumns, parsedRows, parsedValues;
 			try {
 				parsedColumns = typeof columns === 'string' ? JSON.parse(columns) : columns;
-				parsedLines = typeof lines === 'string' ? JSON.parse(lines) : lines;
+				parsedRows = typeof rows === 'string' ? JSON.parse(rows) : rows;
 				parsedValues = typeof values === 'string' ? JSON.parse(values) : values;
 			} catch (error) {
-				throw new Error('Invalid JSON in columns, lines, or values parameter');
+				throw new Error('Invalid JSON in columns, rows, or values parameter');
 			}
 
 			const body: any = {
 				columns: parsedColumns,
-				lines: parsedLines,
+				rows: parsedRows,
 				values: parsedValues,
 				pageSize,
 				pageIndex,
 			};
 
-			if (reportId) body.reportId = reportId;
-			if (filters && filters.length > 0) body.filters = filters;
+			if (viewId) body.viewId = viewId;
+			if (filter) body.filter = filter;
 			if (sorts && sorts.length > 0) body.sorts = sorts;
+			if (includeSummary) body.includeSummary = includeSummary;
 
 
 			const baseUrl = await HapExecute.getBaseUrl.call(this);
@@ -339,26 +327,39 @@ export class HapExecute {
 
 		if (operation === 'getAll') {
 			const pageIndex = this.getNodeParameter('pageIndex', itemIndex, 1) as number;
-			const pageSize = this.getNodeParameter('pageSize', itemIndex, 50) as number;
-			const sortField = this.getNodeParameter('sortField', itemIndex, '') as string;
-			const sortOrder = this.getNodeParameter('sortOrder', itemIndex, 'asc') as string;
-			const filters = this.getNodeParameter('filters', itemIndex, []) as any[];
-			const isReturnSystemFields = this.getNodeParameter('isReturnSystemFields', itemIndex, false) as boolean;
+			const pageSize = this.getNodeParameter('pageSize', itemIndex, 100) as number;
+			const viewId = this.getNodeParameter('viewId', itemIndex, '') as string;
+			const fields = this.getNodeParameter('fields', itemIndex, []) as string;
+			const filter = this.getNodeParameter('filter', itemIndex, null) as any;
+			const sorts = this.getNodeParameter('sorts', itemIndex, []) as string;
+			const search = this.getNodeParameter('search', itemIndex, '') as string;
+			const tableView = this.getNodeParameter('tableView', itemIndex, false) as boolean;
+			const useFieldIdAsKey = this.getNodeParameter('useFieldIdAsKey', itemIndex, false) as boolean;
+			const includeTotalCount = this.getNodeParameter('includeTotalCount', itemIndex, false) as boolean;
+			const includeSystemFields = this.getNodeParameter('includeSystemFields', itemIndex, false) as boolean;
+
+			let parsedFields, parsedSorts;
+			try {
+				parsedFields = fields && typeof fields === 'string' ? JSON.parse(fields) : fields;
+				parsedSorts = sorts && typeof sorts === 'string' ? JSON.parse(sorts) : sorts;
+			} catch (error) {
+				throw new Error('Invalid JSON in fields or sorts parameter');
+			}
 
 			const body: any = {
 				pageIndex,
 				pageSize,
-				isReturnSystemFields,
+				includeSystemFields,
 			};
 
-			if (sortField) {
-				body.sortField = sortField;
-				body.sortOrder = sortOrder;
-			}
-
-			if (filters && filters.length > 0) {
-				body.filters = filters;
-			}
+			if (viewId) body.viewId = viewId;
+			if (fields && parsedFields) body.fields = parsedFields;
+			if (filter) body.filter = filter;
+			if (sorts && parsedSorts) body.sorts = parsedSorts;
+			if (search) body.search = search;
+			if (tableView) body.tableView = tableView;
+			if (useFieldIdAsKey) body.useFieldIdAsKey = useFieldIdAsKey;
+			if (includeTotalCount) body.includeTotalCount = includeTotalCount;
 
 
 			const baseUrl = await HapExecute.getBaseUrl.call(this);
@@ -458,33 +459,23 @@ export class HapExecute {
 		if (operation === 'create') {
 			const name = this.getNodeParameter('name', itemIndex) as string;
 			const alias = this.getNodeParameter('alias', itemIndex, '') as string;
-			const desc = this.getNodeParameter('desc', itemIndex, '') as string;
-			const iconUrl = this.getNodeParameter('iconUrl', itemIndex, '') as string;
-			const iconColor = this.getNodeParameter('iconColor', itemIndex, '') as string;
-			const allowAdd = this.getNodeParameter('allowAdd', itemIndex, true) as boolean;
-			const allowEdit = this.getNodeParameter('allowEdit', itemIndex, true) as boolean;
-			const allowDelete = this.getNodeParameter('allowDelete', itemIndex, true) as boolean;
-			const template = this.getNodeParameter('template', itemIndex, '') as string;
+			const sectionId = this.getNodeParameter('sectionId', itemIndex, '') as string;
+			const fields = this.getNodeParameter('fields', itemIndex) as string;
+
+			let parsedFields;
+			try {
+				parsedFields = typeof fields === 'string' ? JSON.parse(fields) : fields;
+			} catch (error) {
+				throw new Error('Invalid JSON in fields parameter');
+			}
 
 			const body: any = {
 				name,
-				allowAdd,
-				allowEdit,
-				allowDelete,
+				fields: parsedFields,
 			};
 
 			if (alias) body.alias = alias;
-			if (desc) body.desc = desc;
-			if (iconUrl) body.iconUrl = iconUrl;
-			if (iconColor) body.iconColor = iconColor;
-			
-			if (template) {
-				try {
-					body.template = typeof template === 'string' ? JSON.parse(template) : template;
-				} catch (error) {
-					throw new Error('Invalid JSON in template parameter');
-				}
-			}
+			if (sectionId) body.sectionId = sectionId;
 
 			const baseUrl = await HapExecute.getBaseUrl.call(this);
 			const options: IHttpRequestOptions = {
@@ -498,14 +489,6 @@ export class HapExecute {
 
 		if (operation === 'get') {
 			const worksheetId = this.getNodeParameter('worksheetId', itemIndex) as string;
-			const getRules = this.getNodeParameter('getRules', itemIndex, false) as boolean;
-			const getTemplate = this.getNodeParameter('getTemplate', itemIndex, false) as boolean;
-			const getViews = this.getNodeParameter('getViews', itemIndex, false) as boolean;
-
-			const qs: any = {};
-			if (getRules) qs.getRules = true;
-			if (getTemplate) qs.getTemplate = true;
-			if (getViews) qs.getViews = true;
 
 			const baseUrl = await HapExecute.getBaseUrl.call(this);
 			const options: IHttpRequestOptions = {
@@ -520,30 +503,41 @@ export class HapExecute {
 			const worksheetId = this.getNodeParameter('worksheetId', itemIndex) as string;
 			const name = this.getNodeParameter('name', itemIndex, '') as string;
 			const alias = this.getNodeParameter('alias', itemIndex, '') as string;
-			const desc = this.getNodeParameter('desc', itemIndex, '') as string;
-			const iconUrl = this.getNodeParameter('iconUrl', itemIndex, '') as string;
-			const iconColor = this.getNodeParameter('iconColor', itemIndex, '') as string;
-			const allowAdd = this.getNodeParameter('allowAdd', itemIndex, null) as boolean;
-			const allowEdit = this.getNodeParameter('allowEdit', itemIndex, null) as boolean;
-			const allowDelete = this.getNodeParameter('allowDelete', itemIndex, null) as boolean;
-			const advancedSetting = this.getNodeParameter('advancedSetting', itemIndex, '') as string;
+			const sectionId = this.getNodeParameter('sectionId', itemIndex, '') as string;
+			const addFields = this.getNodeParameter('addFields', itemIndex, '[]') as string;
+			const editFields = this.getNodeParameter('editFields', itemIndex, '[]') as string;
+			const removeFields = this.getNodeParameter('removeFields', itemIndex, '[]') as string;
 
 			const body: any = {};
 
 			if (name) body.name = name;
 			if (alias) body.alias = alias;
-			if (desc) body.desc = desc;
-			if (iconUrl) body.iconUrl = iconUrl;
-			if (iconColor) body.iconColor = iconColor;
-			if (allowAdd !== null) body.allowAdd = allowAdd;
-			if (allowEdit !== null) body.allowEdit = allowEdit;
-			if (allowDelete !== null) body.allowDelete = allowDelete;
+			if (sectionId) body.sectionId = sectionId;
 
-			if (advancedSetting) {
+			// Parse addFields if provided
+			if (addFields && addFields !== '[]') {
 				try {
-					body.advancedSetting = typeof advancedSetting === 'string' ? JSON.parse(advancedSetting) : advancedSetting;
+					body.addFields = typeof addFields === 'string' ? JSON.parse(addFields) : addFields;
 				} catch (error) {
-					throw new Error('Invalid JSON in advancedSetting parameter');
+					throw new Error('Invalid JSON in addFields parameter');
+				}
+			}
+
+			// Parse editFields if provided
+			if (editFields && editFields !== '[]') {
+				try {
+					body.editFields = typeof editFields === 'string' ? JSON.parse(editFields) : editFields;
+				} catch (error) {
+					throw new Error('Invalid JSON in editFields parameter');
+				}
+			}
+
+			// Parse removeFields if provided
+			if (removeFields && removeFields !== '[]') {
+				try {
+					body.removeFields = typeof removeFields === 'string' ? JSON.parse(removeFields) : removeFields;
+				} catch (error) {
+					throw new Error('Invalid JSON in removeFields parameter');
 				}
 			}
 
@@ -559,10 +553,6 @@ export class HapExecute {
 
 		if (operation === 'delete') {
 			const worksheetId = this.getNodeParameter('worksheetId', itemIndex) as string;
-			const deleteType = this.getNodeParameter('deleteType', itemIndex, 'soft') as string;
-
-			const qs: any = {};
-			if (deleteType) qs.deleteType = deleteType;
 
 			const baseUrl = await HapExecute.getBaseUrl.call(this);
 			const options: IHttpRequestOptions = {
@@ -601,7 +591,7 @@ export class HapExecute {
 		if (operation === 'trigger') {
 			const processId = this.getNodeParameter('processId', itemIndex) as string;
 			const inputParameters = this.getNodeParameter('inputParameters', itemIndex, '{}') as string;
-			
+
 			let parsedData;
 			try {
 				parsedData = typeof inputParameters === 'string' ? JSON.parse(inputParameters) : inputParameters;
@@ -638,7 +628,7 @@ export class HapExecute {
 			const options = this.getNodeParameter('options', itemIndex);
 			const enableColor = this.getNodeParameter('enableColor', itemIndex, false) as boolean;
 			const enableScore = this.getNodeParameter('enableScore', itemIndex, false) as boolean;
-			
+
 			let parsedOptions;
 			try {
 				parsedOptions = typeof options === 'string' ? JSON.parse(options) : options;
@@ -669,7 +659,7 @@ export class HapExecute {
 			const options = this.getNodeParameter('options', itemIndex);
 			const enableColor = this.getNodeParameter('enableColor', itemIndex) as boolean;
 			const enableScore = this.getNodeParameter('enableScore', itemIndex) as boolean;
-			
+
 			let parsedOptions;
 			try {
 				parsedOptions = typeof options === 'string' ? JSON.parse(options) : options;
@@ -696,7 +686,7 @@ export class HapExecute {
 
 		if (operation === 'delete') {
 			const optionSetId = this.getNodeParameter('optionSetId', itemIndex) as string;
-			
+
 			const baseUrl = await HapExecute.getBaseUrl.call(this);
 			const options: IHttpRequestOptions = {
 				method: 'DELETE' as IHttpRequestMethods,
@@ -723,11 +713,11 @@ export class HapExecute {
 		if (operation === 'create') {
 			const name = this.getNodeParameter('name', itemIndex) as string;
 			const description = this.getNodeParameter('description', itemIndex, '') as string;
-			
+
 			const body: any = {
 				name,
 			};
-			
+
 			if (description) body.description = description;
 
 			const baseUrl = await HapExecute.getBaseUrl.call(this);
@@ -742,7 +732,7 @@ export class HapExecute {
 
 		if (operation === 'delete') {
 			const roleId = this.getNodeParameter('roleId', itemIndex) as string;
-			
+
 			const baseUrl = await HapExecute.getBaseUrl.call(this);
 			const options: IHttpRequestOptions = {
 				method: 'DELETE' as IHttpRequestMethods,
@@ -759,7 +749,7 @@ export class HapExecute {
 			const departmentTreeIds = this.getNodeParameter('departmentTreeIds', itemIndex, '[]') as string;
 			const jobIds = this.getNodeParameter('jobIds', itemIndex, '[]') as string;
 			const orgRoleIds = this.getNodeParameter('orgRoleIds', itemIndex, '[]') as string;
-			
+
 			let parsedUserIds, parsedDepartmentIds, parsedDepartmentTreeIds, parsedJobIds, parsedOrgRoleIds;
 			try {
 				parsedUserIds = typeof userIds === 'string' ? JSON.parse(userIds) : userIds;
@@ -796,7 +786,7 @@ export class HapExecute {
 			const departmentTreeIds = this.getNodeParameter('departmentTreeIds', itemIndex, '[]') as string;
 			const jobIds = this.getNodeParameter('jobIds', itemIndex, '[]') as string;
 			const orgRoleIds = this.getNodeParameter('orgRoleIds', itemIndex, '[]') as string;
-			
+
 			let parsedUserIds, parsedDepartmentIds, parsedDepartmentTreeIds, parsedJobIds, parsedOrgRoleIds;
 			try {
 				parsedUserIds = typeof userIds === 'string' ? JSON.parse(userIds) : userIds;
@@ -832,7 +822,7 @@ export class HapExecute {
 	private static async executePublicQuery(this: IExecuteFunctions, operation: string, itemIndex: number) {
 		if (operation === 'searchMember') {
 			const name = this.getNodeParameter('name', itemIndex, '') as string;
-			
+
 			const qs: any = {};
 			if (name) qs.name = name;
 
@@ -847,7 +837,7 @@ export class HapExecute {
 
 		if (operation === 'searchDepartment') {
 			const name = this.getNodeParameter('name', itemIndex, '') as string;
-			
+
 			const qs: any = {};
 			if (name) qs.name = name;
 
@@ -863,7 +853,7 @@ export class HapExecute {
 		if (operation === 'getRegion') {
 			const id = this.getNodeParameter('id', itemIndex, '') as string;
 			const search = this.getNodeParameter('search', itemIndex, '') as string;
-			
+
 			const qs: any = {};
 			if (id) qs.id = id;
 			if (search) qs.search = search;

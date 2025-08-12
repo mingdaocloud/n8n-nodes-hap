@@ -3,12 +3,14 @@ import {
 	ICredentialTestRequest,
 	ICredentialType,
 	INodeProperties,
+	Icon,
 } from 'n8n-workflow';
 
 export class HapApi implements ICredentialType {
 	name = 'hapApi';
-	displayName = 'HAP API';
+	displayName = 'HAP Application API';
 	documentationUrl = 'https://n0n0xmmuiv.apifox.cn/llms.txt';
+	icon: Icon = 'file:hap.svg';
 	properties: INodeProperties[] = [
 		{
 			displayName: 'API Domain',

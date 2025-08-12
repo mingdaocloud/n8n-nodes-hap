@@ -1,9 +1,9 @@
-import { 
+import {
 	IExecuteFunctions,
 	INodeExecutionData,
-	INodeType, 
-	INodeTypeDescription, 
-	NodeConnectionType 
+	INodeType,
+	INodeTypeDescription,
+	NodeConnectionType
 } from 'n8n-workflow';
 import { hapOperationFields } from './HapOperations';
 import { HapExecute } from './HapExecute';
@@ -115,10 +115,10 @@ export class Hap implements INodeType {
 						action: 'Create a worksheet',
 					},
 					{
-						name: 'Get',
+						name: 'Get Structure',
 						value: 'get',
-						description: 'Get worksheet details',
-						action: 'Get a worksheet',
+						description: 'Get worksheet structure',
+						action: 'Get worksheet structure',
 					},
 					{
 						name: 'Update',
@@ -197,7 +197,7 @@ export class Hap implements INodeType {
 						action: 'Get record logs',
 					},
 					{
-						name: 'Get Record List',
+						name: 'Get Many',
 						value: 'getAll',
 						description: 'Get multiple records with filtering',
 						action: 'Get record list',
@@ -227,7 +227,7 @@ export class Hap implements INodeType {
 						action: 'Update a record',
 					},
 				],
-				default: 'get',
+				default: 'getAll',
 			},
 
 			// Workflow Operations
@@ -243,9 +243,8 @@ export class Hap implements INodeType {
 				},
 				options: [
 					{
-						name: 'Get Workflow List',
+						name: 'Get Many',
 						value: 'getAll',
-						description: 'Get workflow list',
 						action: 'Get workflow list',
 					},
 					{
@@ -277,10 +276,10 @@ export class Hap implements INodeType {
 				},
 				options: [
 					{
-						name: 'Get OptionSet List',
+						name: 'Get Many',
 						value: 'getAll',
 						description: 'Get option set list',
-						action: 'Get OptionSet list',
+						action: 'Get option set list',
 					},
 					{
 						name: 'Create',
@@ -335,16 +334,27 @@ export class Hap implements INodeType {
 						action: 'Delete a role',
 					},
 					{
-						name: 'Get Role List',
+						name: 'Get',
+						value: 'get',
+						description: 'Get role details',
+						action: 'Get role details',
+					},
+					{
+						name: 'Get Many',
 						value: 'getAll',
-						description: 'Get role list',
 						action: 'Get role list',
+					},
+					{
+						name: 'Leave All',
+						value: 'leaveAll',
+						description: 'Remove member from all roles',
+						action: 'Remove a member from all roles',
 					},
 					{
 						name: 'Remove Member',
 						value: 'removeMember',
-						description: 'Remove member from role',
-						action: 'Remove member from role',
+						description: 'Remove member from a role',
+						action: 'Remove member from a role',
 					},
 				],
 				default: 'getAll',
@@ -363,16 +373,16 @@ export class Hap implements INodeType {
 				},
 				options: [
 					{
-						name: 'Search Member',
+						name: 'Find Member',
 						value: 'searchMember',
-						description: 'Search for members',
-						action: 'Search members',
+						description: 'Search for member',
+						action: 'Find member',
 					},
 					{
-						name: 'Search Department',
+						name: 'Find Department',
 						value: 'searchDepartment',
-						description: 'Search for departments',
-						action: 'Search departments',
+						description: 'Search for department',
+						action: 'Find department',
 					},
 					{
 						name: 'Get Region',
