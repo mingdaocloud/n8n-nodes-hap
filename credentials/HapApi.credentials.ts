@@ -9,7 +9,7 @@ import {
 export class HapApi implements ICredentialType {
 	name = 'hapApi';
 	displayName = 'HAP Application API';
-	documentationUrl = 'https://n0n0xmmuiv.apifox.cn/llms.txt';
+	documentationUrl = 'https://apidoc.mingdao.com/application/en';
 	icon: Icon = 'file:hap.svg';
 	properties: INodeProperties[] = [
 		{
@@ -19,7 +19,7 @@ export class HapApi implements ICredentialType {
 			default: 'https://api.mingdao.com',
 			required: true,
 			placeholder: 'https://api.mingdao.com',
-			description: 'The HAP API domain URL. Must include protocol (https://)',
+			description: 'The HAP API domain URL. Private deployment requires adding `/api` after the service address.',
 		},
 		{
 			displayName: 'HAP App Key',

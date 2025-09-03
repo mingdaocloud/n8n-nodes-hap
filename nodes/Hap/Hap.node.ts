@@ -3,7 +3,7 @@ import {
 	INodeExecutionData,
 	INodeType,
 	INodeTypeDescription,
-	NodeConnectionType
+	NodeConnectionType,
 } from 'n8n-workflow';
 import { hapOperationFields } from './HapOperations';
 import { HapExecute } from './HapExecute';

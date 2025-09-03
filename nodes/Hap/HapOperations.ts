@@ -19,7 +19,6 @@ const recordIdField: INodeProperties = {
 	description: 'The row ID of the record',
 };
 
-
 const triggerWorkflowField: INodeProperties = {
 	displayName: 'Trigger Workflow',
 	name: 'triggerWorkflow',
@@ -29,7 +28,6 @@ const triggerWorkflowField: INodeProperties = {
 };
 
 export const hapOperationFields: INodeProperties[] = [
-
 	// Record operations - Create
 	{
 		...worksheetIdField,
@@ -184,7 +182,6 @@ export const hapOperationFields: INodeProperties[] = [
 		},
 	},
 
-
 	// Record operations - Get Related
 	{
 		...worksheetIdField,
@@ -269,12 +266,12 @@ export const hapOperationFields: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Records',
-		name: 'records',
+		displayName: 'Rows',
+		name: 'rows',
 		type: 'json',
 		required: true,
 		default: '[]',
-		description: 'Array of record objects to create',
+		description: 'Array of row objects to create',
 		placeholder: '[{"fields": [{"ID": "field_id", "value": "field_value"}]}]',
 		displayOptions: {
 			show: {
@@ -373,7 +370,8 @@ export const hapOperationFields: INodeProperties[] = [
 		name: 'permanent',
 		type: 'boolean',
 		default: false,
-		description: 'Whether to permanently delete (true: permanent, false: soft delete). Permanent deletion cannot be recovered!.',
+		description:
+			'Whether to permanently delete (true: permanent, false: soft delete). Permanent deletion cannot be recovered!.',
 		displayOptions: {
 			show: {
 				resource: ['record'],
@@ -461,8 +459,10 @@ export const hapOperationFields: INodeProperties[] = [
 		name: 'filter',
 		type: 'json',
 		default: '',
-		description: 'Filter conditions object. Structure: {"type": "group|condition", "logic": "AND|OR", "children": [...]} for groups, or {"type": "condition", "field": "field_id", "operator": "eq|ne|gt|ge|lt|le|in|notin|contains|notcontains|concurrent|belongsto|notbelongsto|startswith|notstartswith|endswith|notendswith|between|notbetween|isempty|isnotempty", "value": "..."} for conditions. Maximum 2 nesting levels. Children must be same type (all group or all condition). Examples: Simple condition: {"type": "condition", "field": "price", "operator": "gt", "value": 100}. Group with AND logic: {"type": "group", "logic": "AND", "children": [{"type": "condition", "field": "name", "operator": "startswith", "value": "Zhang"}, {"type": "condition", "field": "date", "operator": "between", "value": ["2025-01-01", "2025-01-31"]}]}. Nested groups: {"type": "group", "logic": "AND", "children": [{"type": "group", "logic": "AND", "children": [{"type": "condition", "field": "name", "operator": "startswith", "value": "Zhang"}]}, {"type": "group", "logic": "OR", "children": [{"type": "condition", "field": "department", "operator": "contains", "value": ["Sales", "Marketing"]}]}]}.',
-		placeholder: '{"type": "group", "logic": "AND", "children": [{"type": "condition", "field": "name", "operator": "startswith", "value": "张"}, {"type": "condition", "field": "date", "operator": "between", "value": ["2025-01-01", "2025-01-31"]}]}',
+		description:
+			'Filter contains type (group/condition). Group type requires specifying logic (AND/OR) and children array, supporting maximum two-level nesting (group->group->condition), with same-level children having consistent types. Condition type contains field (field ID), operator, and value. Operators: Only supports the following 22 operators, no other operators allowed: eq, ne, gt, ge, lt, le, in, notin, contains, notcontains, startswith, notstartswith, endswith, notendswith, between, notbetween, isempty, isnotempty, concurrent, belongsto, notbelongsto. Important rules: Fields use ID values and must exist in table structure; option fields require key values in array as value; associated records need to query record_id first then filter by array rules; time filtering uses between operator; isempty/isnotempty do not require value.',
+		placeholder:
+			'{"type": "group", "logic": "AND", "children": [{"type": "condition", "field": "name", "operator": "startswith", "value": "张"}, {"type": "condition", "field": "date", "operator": "between", "value": ["2025-01-01", "2025-01-31"]}]}',
 		displayOptions: {
 			show: {
 				resource: ['record'],
@@ -501,7 +501,7 @@ export const hapOperationFields: INodeProperties[] = [
 		displayName: 'Table View',
 		name: 'tableView',
 		type: 'boolean',
-		default: false,
+		default: true,
 		description: 'Whether to return data in table view format',
 		displayOptions: {
 			show: {
@@ -514,7 +514,7 @@ export const hapOperationFields: INodeProperties[] = [
 		displayName: 'Use Field ID as Key',
 		name: 'useFieldIdAsKey',
 		type: 'boolean',
-		default: false,
+		default: true,
 		description: 'Whether to use field ID instead of alias as key',
 		displayOptions: {
 			show: {
@@ -527,7 +527,7 @@ export const hapOperationFields: INodeProperties[] = [
 		displayName: 'Include Total Count',
 		name: 'includeTotalCount',
 		type: 'boolean',
-		default: false,
+		default: true,
 		description: 'Whether to include total record count in response',
 		displayOptions: {
 			show: {
@@ -610,8 +610,10 @@ export const hapOperationFields: INodeProperties[] = [
 		name: 'filter',
 		type: 'json',
 		default: '',
-		description: 'Filter conditions object. Structure: {"type": "group|condition", "logic": "AND|OR", "children": [...]} for groups, or {"type": "condition", "field": "field_id", "operator": "eq|ne|gt|ge|lt|le|in|notin|contains|notcontains|concurrent|belongsto|notbelongsto|startswith|notstartswith|endswith|notendswith|between|notbetween|isempty|isnotempty", "value": "..."} for conditions. Maximum 2 nesting levels. Children must be same type (all group or all condition). Examples: Simple condition: {"type": "condition", "field": "price", "operator": "gt", "value": 100}. Group with AND logic: {"type": "group", "logic": "AND", "children": [{"type": "condition", "field": "name", "operator": "startswith", "value": "Zhang"}, {"type": "condition", "field": "date", "operator": "between", "value": ["2025-01-01", "2025-01-31"]}]}. Nested groups: {"type": "group", "logic": "AND", "children": [{"type": "group", "logic": "AND", "children": [{"type": "condition", "field": "name", "operator": "startswith", "value": "Zhang"}]}, {"type": "group", "logic": "OR", "children": [{"type": "condition", "field": "department", "operator": "contains", "value": ["Sales", "Marketing"]}]}]}.',
-		placeholder: '{"type": "group", "logic": "AND", "children": [{"type": "condition", "field": "department_name", "operator": "contains", "value": ["销售部", "市场部"]}, {"type": "condition", "field": "department_id", "operator": "belongsto", "value": ["华北大区ID"]}]}',
+		description:
+			'Filter contains type (group/condition). Group type requires specifying logic (AND/OR) and children array, supporting maximum two-level nesting (group->group->condition), with same-level children having consistent types. Condition type contains field (field ID), operator, and value. Operators: Only supports the following 22 operators, no other operators allowed: eq, ne, gt, ge, lt, le, in, notin, contains, notcontains, startswith, notstartswith, endswith, notendswith, between, notbetween, isempty, isnotempty, concurrent, belongsto, notbelongsto. Important rules: Fields use ID values and must exist in table structure; option fields require key values in array as value; associated records need to query record_id first then filter by array rules; time filtering uses between operator; isempty/isnotempty do not require value.',
+		placeholder:
+			'{"type": "group", "logic": "AND", "children": [{"type": "condition", "field": "department_name", "operator": "contains", "value": ["Sales", "Market"]}, {"type": "condition", "field": "department_id", "operator": "belongsto", "value": ["NE Region ID"]}]}',
 		displayOptions: {
 			show: {
 				resource: ['record'],
@@ -675,7 +677,7 @@ export const hapOperationFields: INodeProperties[] = [
 		displayName: 'Include Summary',
 		name: 'includeSummary',
 		type: 'boolean',
-		default: false,
+		default: true,
 		description: 'Whether to include summary row in response',
 		displayOptions: {
 			show: {
@@ -857,11 +859,25 @@ export const hapOperationFields: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Operator ID',
-		name: 'operatorId',
+		displayName: 'Operator IDs',
+		name: 'operatorIds',
+		type: 'json',
+		default: '[]',
+		description: 'Array of operator user IDs to filter by',
+		placeholder: '["user1", "user2"]',
+		displayOptions: {
+			show: {
+				resource: ['record'],
+				operation: ['getLogs'],
+			},
+		},
+	},
+	{
+		displayName: 'Field',
+		name: 'field',
 		type: 'string',
 		default: '',
-		description: 'Filter by operator user ID',
+		description: 'Field ID/alias to filter logs by',
 		displayOptions: {
 			show: {
 				resource: ['record'],
@@ -966,11 +982,24 @@ export const hapOperationFields: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Keywords',
-		name: 'keywords',
+		displayName: 'Search',
+		name: 'search',
 		type: 'string',
 		default: '',
-		description: 'Search keywords in discussions',
+		description: 'Search term for discussions',
+		displayOptions: {
+			show: {
+				resource: ['record'],
+				operation: ['getDiscussions'],
+			},
+		},
+	},
+	{
+		displayName: 'Only With Attachments',
+		name: 'onlyWithAttachments',
+		type: 'boolean',
+		default: false,
+		description: 'Whether to return only discussions with attachments',
 		displayOptions: {
 			show: {
 				resource: ['record'],
@@ -1216,7 +1245,7 @@ export const hapOperationFields: INodeProperties[] = [
 		required: true,
 		default: '[]',
 		description: 'Array of option objects',
-		placeholder: '[{"value": "Option 1", "index": 1, "color": "#C3F2F2", "score": "1"}]',
+		placeholder: '[{"value": "Option 1", "index": 1, "color": "#C3F2F2", "score": 1}]',
 		displayOptions: {
 			show: {
 				resource: ['optionSet'],
